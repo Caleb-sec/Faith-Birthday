@@ -65,6 +65,17 @@ figure{border-radius:.6rem;box-shadow:0 0 0 4px var(--gold),0 0 2.5rem var(--pin
 #bar button{background:#1b0b4bdd;color:var(--ink);border:1px solid var(--gold);border-radius:3rem;padding:.6rem .9rem;cursor:pointer}
 main{padding-bottom:6rem}
 #gate{cursor:pointer}
+figure.in{transform:rotate(var(--r))!important}
+figure{margin:4.5rem auto!important;position:relative;max-width:min(20rem,88%)!important;border-radius:1rem!important}
+figure.in{animation:drift 4s ease-in-out infinite alternate,glow 3s ease-in-out infinite alternate}
+div:nth-of-type(even)>figure.in{animation-delay:-2s}
+@keyframes drift{from{translate:0 -10px}to{translate:0 10px}}
+@keyframes glow{to{box-shadow:0 0 0 5px var(--teal),0 0 4rem var(--gold)}}
+figure img{border-radius:.6rem}
+figure::before{content:"💖 ✨ 🌸";position:absolute;top:-2.4rem;left:0;right:0;font-size:1.7rem;letter-spacing:2rem;animation:drift 1.6s ease-in-out infinite alternate}
+figure::after{content:"";position:absolute;inset:.8rem .8rem auto;aspect-ratio:4/5;border-radius:.6rem;background:linear-gradient(115deg,transparent 40%,#fff7 50%,transparent 60%) no-repeat;background-size:250% 100%;animation:shine 4s ease-in-out infinite;pointer-events:none}
+@keyframes shine{0%{background-position:150% 0}60%,100%{background-position:-60% 0}}
+@media (prefers-reduced-motion:reduce){figure.in,figure::before,figure::after{animation:none}}
 </style>
 </head>
 <body>
@@ -99,7 +110,7 @@ const wishes=['May this new year of your life be kinder to you than you expect.'
 let popped=0;
 wishes.forEach((w,i)=>{const b=document.createElement('button');b.className='balloon';b.style.setProperty('--c',colours[i%3]);b.textContent='Pop me';b.onclick=()=>{b.disabled=true;b.textContent='Popped';popped++;wish.textContent=popped===6?wishes[5]:wishes[popped-1];confetti(popped===6?150:25);if(popped===6)fireworks(12)};balloons.append(b)});
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-function tune(){try{a=new(window.AudioContext||window.webkitAudioContext)();out=a.createGain();out.connect(a.destination);let t=a.currentTime+.2;
+function tune(){try{try{navigator.audioSession.type='playback'}catch(e){}a=new(window.AudioContext||window.webkitAudioContext)();a.resume();out=a.createGain();out.gain.value=1.8;out.connect(a.destination);let t=a.currentTime+.2;
 [[392,.3],[392,.2],[440,.5],[392,.5],[523,.5],[494,1],[392,.3],[392,.2],[440,.5],[392,.5],[587,.5],[523,1],[392,.3],[392,.2],[784,.5],[659,.5],[523,.5],[494,.5],[440,1],[698,.3],[698,.2],[659,.5],[523,.5],[587,.5],[523,1.2]].forEach(([f,d])=>{const o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d);t+=d});soft(t+.6)}catch(e){}}
 let a,out;
 function note(f,t,d,v){const o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(v,t+.08);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d)}
@@ -114,6 +125,7 @@ document.querySelectorAll('figure').forEach(f=>{const w=document.createElement('
 function float(x,icon){if(calm)return;const h=document.createElement('span');h.className='heart';h.textContent=icon;h.style.left=x+'px';h.style.fontSize=1+Math.random()*1.5+'rem';document.body.append(h);setTimeout(()=>h.remove(),6000)}
 setInterval(()=>{if(gate.inert)float(Math.random()*innerWidth,['💖','✨','🌸','💛'][Math.random()*4|0])},700);
 addEventListener('pointerdown',e=>{if(gate.inert)float(e.clientX-10,'💖')});
+document.querySelectorAll('figure').forEach(f=>f.onclick=()=>{fireworks(3);confetti(30);if(!calm)f.animate([{scale:1,rotate:'0deg'},{scale:1.1,rotate:'180deg'},{scale:1,rotate:'360deg'}],{duration:1100,easing:'ease-in-out'})});
 seal.onclick=()=>{seal.hidden=true;const t=[...'Dear Faith,\n\nSome people make life lighter just by being in it. You are one of them.\n\nI hope today spoils you, and that this new year of your life is full of answered prayers, loud laughter and good surprises.\n\nYou are precious to me.\n\nHappy birthday 💖\n\nWith love,\nCaleb'];let i=0;const k=setInterval(()=>{letter.textContent+=t[i++];if(i>=t.length){clearInterval(k);fireworks(10)}},35)};
 </script>
 </body>
